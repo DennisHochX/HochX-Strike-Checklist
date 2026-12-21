@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HochX – Rückbau & Übergabe-Checkliste</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 16px; background: #f5f5f0; color: #1a1a1a; min-height: 100vh; }
@@ -85,10 +84,33 @@
 
   .custom-items-section { background: #fff; margin: 1rem 0.75rem; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e0; }
   .custom-item-add { padding: 0.8rem 1.1rem; display: flex; gap: 8px; border-top: 1px solid #f0f0ec; }
-  .custom-add-input { flex: 1; font-size: 14px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.5rem 0.7rem; font-family: inherit; outline: none; }
+  .custom-add-input { flex: 1; min-width: 0; font-size: 14px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.5rem 0.7rem; font-family: inherit; outline: none; }
   .custom-add-btn { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 0.5rem 0.9rem; font-size: 13px; font-family: inherit; cursor: pointer; white-space: nowrap; }
 
   @media print { .actions { display: none; } }
+  .prod-hint { font-size: 12px; color: #888; padding: 0 1.1rem 0.7rem; }
+  .tl-toggle { font-size: 12px; color: #999; text-align: center; padding: 0 0 2rem; }
+  .tl-toggle a { color: #999; }
+  .tl-panel { display: none; background: #fff; margin: 0 0.75rem 2rem; border-radius: 12px; border: 2px dashed #bbb; overflow: hidden; }
+  .tl-panel.open { display: block; }
+  .tl-panel .prod-header { background: #fffbe6; }
+  .tl-body { padding: 0.9rem 1.1rem; display: flex; flex-direction: column; gap: 12px; }
+  .tl-body label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #888; display: block; margin-bottom: 4px; }
+  .tl-body input[type=text], .tl-body input[type=datetime-local], .tl-body textarea { width: 100%; font-size: 15px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.55rem 0.7rem; font-family: inherit; outline: none; }
+  .tl-body textarea { min-height: 110px; resize: vertical; }
+  .tl-std { border: 1px solid #eee; border-radius: 8px; max-height: 260px; overflow-y: auto; font-size: 13px; }
+  .tl-std div.h { background: #f9f9f7; font-weight: 600; padding: 4px 8px; }
+  .tl-std label.it { text-transform: none; letter-spacing: 0; color: #1a1a1a; font-size: 13px; display: flex; gap: 8px; padding: 4px 8px; margin: 0; }
+  .tl-out { width: 100%; font-size: 12px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.55rem; font-family: monospace; min-height: 70px; background: #fafafa; }
+  .tl-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .tl-btns button { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 0.65rem; font-size: 13px; font-family: inherit; cursor: pointer; }
+  #tl-qr { display: flex; justify-content: center; padding-top: 4px; }
+  .warn-badge { font-size: 10px; font-weight: 600; color: #b45309; background: #fef3c7; border-radius: 99px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+  .section-special { border: 2px solid #d97706; }
+  .section-special .section-header { background: #fef3c7; }
+  .section-special .section-num { background: #d97706; }
+  .special-hint { font-size: 12px; font-weight: 400; color: #92400e; margin-top: 2px; }
+  .custom-del { color: #c44; font-size: 12px; margin-left: 6px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -100,7 +122,7 @@
 </div>
 
 <div class="notice">
-  Der Rückbau ist Bestandteil der Produktion und muss vor Verlassen des Hauses vollständig abgeschlossen sein. Die Endabnahme erfolgt als gemeinsame Begehung zwischen Gastproduktion und Haustechnik.
+  Der Rückbau ist Bestandteil der Produktion und muss vor Verlassen des Hauses vollständig abgeschlossen sein. Die Endabnahme erfolgt als gemeinsame Begehung zwischen Gastproduktion und Haustechnik.<br><br>Die Haustechnik leitet an, baut hausseitige Technik zurück und fährt die Kettenzüge. Bühnenbild und Material der Gruppen bauen die Gruppen selbstständig ab.
 </div>
 
 <div class="prod-section">
@@ -163,162 +185,228 @@
 </div>
 
 <div class="actions">
-  <button class="btn-primary" onclick="exportPDF()">
+  <button class="btn-primary" onclick="finishAndSend()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    Fertig &amp; senden
+  </button>
+  <button class="btn-secondary" onclick="exportPDF()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Als PDF exportieren
+    Nur PDF speichern
   </button>
   <div style="background:#f9f9f7; border: 1px solid #e5e5e0; border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 13px; color: #666; line-height: 1.6; text-align: center;">
-    Bitte das exportierte PDF anschließend per E-Mail senden an:<br>
+    „Fertig &amp; senden“ öffnet das Teilen-Menü. Bitte das PDF per E-Mail senden an:<br>
     <a href="mailto:dennis.schmidt@theater-hochx.de" style="color: #1a1a1a; font-weight: 600; text-decoration: none;">dennis.schmidt@theater-hochx.de</a>
   </div>
   <button class="btn-secondary" onclick="resetAll()">Liste zurücksetzen</button>
 </div>
 
-<script>
-// ================================================================
-// === HIER ANPASSEN: Produktionsspezifische Rückbaupunkte      ===
-// === Jeden Punkt in Anführungszeichen, mit Komma abgetrennt   ===
-// ================================================================
-const PRODUKTIONSSPEZIFISCH = [
-  "Schwarzen Tanzboden bitte leigen lassen",
-  "Lichtpult kann gerne auf dem Balkon bleiben, muss nicht zurückgebaut werden",
-  "Standard Frontlicht (Desisti) bitte hängen lassen und ggf. auf die Ausgangsposition ausrichten",
-];
-// ================================================================
+<div class="tl-toggle"><a href="#" id="tl-open">Link für neue Produktion erstellen (TL)</a></div>
 
-const checklistData = [
-  {
-    id: 1, title: "Produktionsspezifisch",
-    items: PRODUKTIONSSPEZIFISCH
-  },
-  {
-    id: 2, title: "Bühne",
-    items: [
+<div class="tl-panel" id="tl-panel">
+  <div class="prod-header">Link erstellen – nur für TL</div>
+  <div class="tl-body">
+    <div><label>Produktion</label><input type="text" id="g-p" placeholder="Titel der Produktion"></div>
+    <div><label>Spielvariante</label><input type="text" id="g-v" placeholder="z. B. Parkettbühne / Standard"></div>
+    <div><label>Datum / Uhrzeit Endabnahme</label><input type="datetime-local" id="g-d"></div>
+    <div><label>Haustechniker*in</label><input type="text" id="g-h" placeholder="Name"></div>
+    <div><label>Besonderheiten dieser Produktion – stehen oben, „bitte zuerst lesen“ (ein Punkt pro Zeile)</label><textarea id="g-x" placeholder="z. B. Lampe XY bleibt hängen&#10;Tanzboden bleibt liegen"></textarea></div>
+    <div><label>Standardpunkte ausblenden (nur ankreuzen, was diesmal nicht zutrifft)</label><div class="tl-std" id="g-std"></div></div>
+    <div><label>Fertiger Link</label><textarea class="tl-out" id="g-out" readonly></textarea></div>
+    <div class="tl-btns">
+      <button id="g-copy">Kopieren</button>
+      <button id="g-share">Teilen</button>
+      <button id="g-go">Öffnen</button>
+    </div>
+    <div id="tl-qr"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// =====================================================================
+// Standardpunkte. Diese ändern sich selten.
+// Alles, was pro Produktion anders ist, kommt über den Link
+// (Bereich „Link für neue Produktion erstellen“ unten auf der Seite).
+// =====================================================================
+const STANDARD = [
+  { id: 1, title: "Bühne & Saal", items: [
+      "Bühnenbild, Requisiten und alles eingebrachte Material der Gruppe entfernt und abgeholt (auch gemietete oder fremde Technik und Kabel)",
       "Temporäre Bühnenbilder oder Installationen vollständig zurückgebaut",
       "Klebebänder und Markierungen vollständig entfernt",
-      "Alle Kabelgummis eingesammelt und in die Behälter sortiert",
-      "Bestuhlung wieder im Grundzustand",
-      "Bühne und Spielfläche besenrein"
-    ]
-  },
-  {
-    id: 3, title: "Technik",
-    items: [
-      "Hausmaterial vollständig an die dafür vorgesehenen Lagerorte zurückgeführt",
-      "Alle eingebrachten Kabel fachgerecht aufgewickelt, sortiert und eingelagert",
-      "Scheinwerfer: alle bewegten oder umgehängten Leuchten zurück in Ursprungsposition",
+      "Tribüne und Bestuhlung in Grundstellung laut Hausplan",
+      "Bühne und Spielfläche besenrein" ] },
+  { id: 2, title: "Hängende Lasten & Rigging", warn: true, items: [
+      "Alle Lasten der Produktion von Kettenzügen und Traversen abgenommen",
+      "Kettenzüge in Grundposition, Steuerung aus und sicher verstaut",
+      "Mobile Traversen in Ursprungsposition und gesichert",
+      "Anschlagmittel der Gruppe vollständig entfernt",
+      "Anschlagmittel des Hauses auf Sicht geprüft und ordnungsgemäß verstaut, beschädigte ausgesondert und gemeldet" ] },
+  { id: 3, title: "Licht, Ton, Video", items: [
+      "Scheinwerfer: alle bewegten oder umgehängten Lampen zurück in Ursprungsposition laut Hausplan",
       "Scheinwerfer: alle zusätzlich eingebrachten Leuchten inkl. Verkabelung abgebaut und eingelagert",
       "Scheinwerfer: Leuchtmodi und DMX-Adressen zurückgesetzt",
       "Farbfilterfolien verbleiben nicht in den Scheinwerfern und sind zurücksortiert, Rahmen an Lagerorte verräumt",
       "Projektion: alle benutzten Beamer und Kameras inkl. Zubehör (Fernbedienungen, Monitore, Verkabelung) abgebaut und eingelagert",
-      "Lautsprecher: alle zusätzlich eingebrachten Lautsprecher (z. B. Frontfills, Monitore) abgebaut und eingelagert",
       "Lichtpult: Standardshow geladen, Pult resettet, abgedeckt",
-      "Tonpult: Standardshow geladen, Pult resettet, abgedeckt",
-      "Dantekonfigurationen auf den entsprechenden Standard zurückgesetzt",
-      "MacMini / QLab: Sessions geschlossen, Produktionsspezifische Dateien wieder gelöscht, MacMini abgebaut und an Lagerort verräumt",
-      "FOH-Bereich gereinigt, Arbeitsflächen frei"
-    ]
-  },
-  {
-    id: 4, title: "Werkstatt",
-    items: [
+      "Tonpult: Standardshow geladen, Pult abgedeckt",
+      "Lautsprecher: alle zusätzlich eingebrachten Lautsprecher (z. B. Frontfills, Monitore) abgebaut und eingelagert",
+      "Lautsprecher (falls umgestellt) zurück in Ursprungsposition",
+      "Netzwerk: eventuelle Dante-Routings und Patchings auf Hausstandard zurückgesetzt",
+      "MacMini / QLab: Sessions geschlossen, produktionsspezifische Dateien gelöscht, MacMini abgebaut und an Lagerort verräumt",
+      "Funkstrecken: Sender und Empfänger vollzählig, Akkus entnommen und in die Ladestation",
+      "Kabel, Adapter und Kabelgummis aufgewickelt, sortiert und eingelagert",
+      "Übriges Hausmaterial an die vorgesehenen Lagerorte zurückgeführt",
+      "FOH-Bereich gereinigt, Arbeitsflächen frei" ] },
+  { id: 4, title: "Strom", warn: true, items: [
+      "Stromverteiler und Provisorien der Gruppe abgebaut",
+      "Keine fremden Geräte mehr am Netz",
+      "Nicht dauerhaft benötigte Stromleitungen und fliegende Leitungen zurückgebaut" ] },
+  { id: 5, title: "Werkstatt", items: [
       "Alle Werkzeuge aufgeräumt",
-      "Kappsäge, Standbohrmaschine, Lötkolben sind ausgesteckt (stromlos)",
-      "Alle Leitern an vorgesehene Lagerorte verräumt",
-      "Werkstatt aufgeräumt und besenrein"
-    ]
-  },
-  {
-    id: 5, title: "Sicherheit & Brandschutz",
-    items: [
+      "Kappsäge, Standbohrmaschine, Lötkolben ausgesteckt (stromlos)",
+      "Werkstatt aufgeräumt und besenrein" ] },
+  { id: 6, title: "Sicherheit & Brandschutz", warn: true, items: [
       "Alle Rettungswege vollständig frei",
-      "Keine Lagerung von brennbaren Materialien unter der Tribüne",
       "Alle Rettungszeichen sichtbar und unverdeckt",
+      "Keine Lagerung von brennbaren Materialien unter der Tribüne",
       "Keine brennbaren Materialien im Spielbereich zurückgelassen",
-      "Rauchmelder spätestens beim Verlassen des Hauses wieder aktiviert",
-      "Alle Türen verschlossen"
-    ]
-  },
-  {
-    id: 6, title: "Müll & Restmaterial",
-    items: [
-      "Müll vollständig entsorgt",
-      "Verpackungsmaterial entfernt",
-      "Fremdmaterial vollständig abgeholt",
-      "Garderobe besenrein, kein Fremdmaterial"
-    ]
-  },
-  {
-    id: 7, title: "Lagerung",
-    items: [
-      "Keine Produktionsmaterialien in nicht genehmigten Bereichen gelagert",
-      "Lagerräume (Garderobe, Werkstatt, Keller, Schuppen) geordnet und verschlossen"
-    ]
-  }
+      "Alle Brandschutztüren geschlossen, keine Keile oder Feststeller",
+      "Nebel-/Hazemaschinen aus, Fluid eingelagert",
+      "Alle abgeschalteten Brandmelder spätestens beim Verlassen des Hauses wieder aktiv",
+      "Leitern, Rollgerüst und Arbeitsmittel eingelagert und gesichert" ] },
+  { id: 7, title: "Räume, Müll & Lager", items: [
+      "Müll und Verpackungsmaterial vollständig entsorgt",
+      "Garderobe besenrein, kein Fremdmaterial",
+      "Keine Produktionsmaterialien in nicht genehmigten Bereichen",
+      "Lagerräume (Garderobe, Werkstatt, Keller, Schuppen) geordnet und verschlossen" ] },
+  { id: 8, title: "Übergabe", items: [
+      "Schäden am Haus oder Hausmaterial in den Bemerkungen festgehalten (Fotos separat an TL)",
+      "Schlüssel zurückgegeben",
+      "Arbeitslicht und Geräte aus, Fenster geschlossen, alle Türen verschlossen" ] }
 ];
 
+// ---------- Link lesen ----------
+// p = Produktion, v = Spielvariante, d = Datum (JJJJ-MM-TTThh:mm), h = Haustechniker*in
+// x = Sonderpunkte, getrennt durch Zeilenumbruch, o = ausgeblendete Standardpunkte (z. B. 1.5,2.10)
+const params = new URLSearchParams(location.search);
+const P = k => (params.get(k) || '').trim();
+const SPEZIAL = P('x').split('\n').map(s => s.trim()).filter(Boolean);
+const AUS = P('o').split(',').map(s => s.trim()).filter(Boolean);
+
+const checklistData = STANDARD.map(s => ({
+  id: s.id, title: s.title, warn: s.warn,
+  items: s.items.filter((_, i) => !AUS.includes(s.id + '.' + (i + 1)))
+}));
+if (SPEZIAL.length) checklistData.unshift({ id: 9, title: "Besonderheiten dieser Produktion", special: true, items: SPEZIAL });
+
+const STORE = 'hx-rueckbau:' + (location.search || 'leer');
+const FIELDS = ['prod-titel','prod-variante','prod-datum','prod-haus','prod-gast','sig-name-haus','sig-name-gast','maengel-text'];
 let state = {};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- Speichern auf dem Gerät ----------
+function save() {
+  try {
+    const data = { state, fields: {}, sig: {} };
+    FIELDS.forEach(id => data.fields[id] = document.getElementById(id).value);
+    ['canvas-haus','canvas-gast'].forEach(id => {
+      const c = document.getElementById(id);
+      if (c.dataset.used) data.sig[id] = c.toDataURL('image/png');
+    });
+    localStorage.setItem(STORE, JSON.stringify(data));
+  } catch (e) {}
+}
+
+function load() {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
+  if (data) {
+    state = data.state || {};
+    FIELDS.forEach(id => { if (data.fields && data.fields[id] != null) document.getElementById(id).value = data.fields[id]; });
+    Object.entries(data.sig || {}).forEach(([id, url]) => {
+      const c = document.getElementById(id), img = new Image();
+      img.onload = () => { c.getContext('2d').drawImage(img, 0, 0); c.dataset.used = '1'; };
+      img.src = url;
+    });
+    if (state.result) setResult(state.result, true);
+  } else {
+    prefill();
+  }
+}
+
+function prefill() {
+  document.getElementById('prod-titel').value = P('p');
+  document.getElementById('prod-variante').value = P('v');
+  document.getElementById('prod-datum').value = P('d');
+  document.getElementById('prod-haus').value = P('h');
+  document.getElementById('sig-name-haus').value = P('h');
+}
+
+// ---------- Checkliste ----------
+function allItemsOf(section) {
+  return [...section.items, ...(state['custom_' + section.id] || [])];
+}
 
 function buildChecklist() {
   const container = document.getElementById('checklist-container');
   container.innerHTML = '';
   checklistData.forEach(section => {
     const div = document.createElement('div');
-    div.className = 'section';
-    div.id = 'section-' + section.id;
-
-    const allItems = [...section.items, ...(state['custom_' + section.id] || [])];
+    div.className = 'section' + (section.special ? ' section-special' : '');
+    const allItems = allItemsOf(section);
+    const nBase = section.items.length;
     const checkedCount = allItems.filter((_, i) => state[section.id + '_' + i]).length;
 
     let itemsHTML = '';
     allItems.forEach((item, i) => {
       const checked = state[section.id + '_' + i] ? 'checked' : '';
       const bem = state['bem_' + section.id + '_' + i] || '';
+      const del = i >= nBase ? `<span class="custom-del" onclick="event.stopPropagation(); delCustom(${section.id}, ${i - nBase})">entfernen</span>` : '';
       itemsHTML += `
         <div class="check-item ${checked}" onclick="toggle(${section.id}, ${i})" id="item-${section.id}-${i}">
           <div class="checkbox">
             <svg class="checkmark" viewBox="0 0 14 14" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 7 6 11 12 3"/></svg>
           </div>
           <div style="flex:1;">
-            <div class="check-label">${item}</div>
+            <div class="check-label">${esc(item)}${del}</div>
             <div class="bem-row" onclick="event.stopPropagation()">
-              <input class="bem-input" type="text" placeholder="Bemerkung …" value="${bem}" onchange="saveBem(${section.id}, ${i}, this.value)">
+              <input class="bem-input" type="text" placeholder="Bemerkung …" value="${esc(bem)}" oninput="saveBem(${section.id}, ${i}, this.value)">
             </div>
           </div>
         </div>`;
     });
 
-    const customAddHTML = `
+    div.innerHTML = `
+      <div class="section-header">
+        <div class="section-num">${section.special ? '!' : section.id}</div>
+        <div class="section-title">${esc(section.title)}${section.warn ? ' <span class="warn-badge">sicherheitsrelevant</span>' : ''}${section.special ? '<div class="special-hint">Bitte zuerst lesen – geht vor der Standardliste.</div>' : ''}</div>
+        <div class="section-count" id="count-${section.id}">${checkedCount}/${allItems.length}</div>
+      </div>
+      ${itemsHTML}
       <div class="custom-item-add">
         <input class="custom-add-input" type="text" placeholder="Punkt hinzufügen …" id="custom-input-${section.id}" onkeydown="if(event.key==='Enter') addCustomItem(${section.id})">
         <button class="custom-add-btn" onclick="addCustomItem(${section.id})">+ Hinzufügen</button>
       </div>`;
-
-    div.innerHTML = `
-      <div class="section-header">
-        <div class="section-num">${section.id}</div>
-        <div class="section-title">${section.title}</div>
-        <div class="section-count" id="count-${section.id}">${checkedCount}/${allItems.length}</div>
-      </div>
-      ${itemsHTML}
-      ${customAddHTML}
-    `;
     container.appendChild(div);
   });
   updateProgress();
 }
 
-function toggle(sectionId, itemIndex) {
-  const key = sectionId + '_' + itemIndex;
+function toggle(sectionId, i) {
+  const key = sectionId + '_' + i;
   state[key] = !state[key];
-  const el = document.getElementById('item-' + sectionId + '-' + itemIndex);
-  el.classList.toggle('checked', state[key]);
+  document.getElementById('item-' + sectionId + '-' + i).classList.toggle('checked', state[key]);
   updateSectionCount(sectionId);
   updateProgress();
+  save();
 }
 
-function saveBem(sectionId, itemIndex, value) {
-  state['bem_' + sectionId + '_' + itemIndex] = value;
+function saveBem(sectionId, i, value) {
+  state['bem_' + sectionId + '_' + i] = value;
+  save();
 }
 
 function addCustomItem(sectionId) {
@@ -326,24 +414,39 @@ function addCustomItem(sectionId) {
   const text = input.value.trim();
   if (!text) return;
   const key = 'custom_' + sectionId;
-  if (!state[key]) state[key] = [];
-  state[key].push(text);
+  (state[key] = state[key] || []).push(text);
   input.value = '';
   buildChecklist();
+  save();
+}
+
+function delCustom(sectionId, j) {
+  if (!confirm('Punkt entfernen?')) return;
+  const section = checklistData.find(s => s.id === sectionId);
+  const n = section.items.length, list = state['custom_' + sectionId], total = n + list.length;
+  // Haken/Bemerkungen der nachfolgenden Punkte nachrücken
+  for (let i = n + j; i < total - 1; i++) {
+    state[sectionId + '_' + i] = state[sectionId + '_' + (i + 1)];
+    state['bem_' + sectionId + '_' + i] = state['bem_' + sectionId + '_' + (i + 1)];
+  }
+  delete state[sectionId + '_' + (total - 1)];
+  delete state['bem_' + sectionId + '_' + (total - 1)];
+  list.splice(j, 1);
+  buildChecklist();
+  save();
 }
 
 function updateSectionCount(sectionId) {
   const section = checklistData.find(s => s.id === sectionId);
-  const allItems = [...section.items, ...(state['custom_' + sectionId] || [])];
-  const checkedCount = allItems.filter((_, i) => state[sectionId + '_' + i]).length;
-  const el = document.getElementById('count-' + sectionId);
-  if (el) el.textContent = checkedCount + '/' + allItems.length;
+  const allItems = allItemsOf(section);
+  const done = allItems.filter((_, i) => state[sectionId + '_' + i]).length;
+  document.getElementById('count-' + sectionId).textContent = done + '/' + allItems.length;
 }
 
 function updateProgress() {
   let total = 0, done = 0;
   checklistData.forEach(section => {
-    const allItems = [...section.items, ...(state['custom_' + section.id] || [])];
+    const allItems = allItemsOf(section);
     total += allItems.length;
     allItems.forEach((_, i) => { if (state[section.id + '_' + i]) done++; });
   });
@@ -352,169 +455,117 @@ function updateProgress() {
   document.getElementById('progress-label').textContent = done + ' von ' + total + ' Punkten erledigt';
 }
 
-function setResult(val) {
+function setResult(val, noSave) {
   document.getElementById('btn-ok').className = 'result-btn' + (val === 'ok' ? ' active-ok' : '');
   document.getElementById('btn-nok').className = 'result-btn' + (val === 'nok' ? ' active-nok' : '');
   document.getElementById('maengel-wrap').style.display = val === 'nok' ? 'block' : 'none';
   state.result = val;
+  if (!noSave) save();
 }
 
 function resetAll() {
-  if (!confirm('Liste wirklich zurücksetzen?')) return;
+  if (!confirm('Liste wirklich zurücksetzen? Alle Haken, Bemerkungen und Unterschriften auf diesem Gerät werden gelöscht.')) return;
   state = {};
-  document.getElementById('prod-titel').value = '';
-  document.getElementById('prod-variante').value = '';
-  document.getElementById('prod-datum').value = '';
-  document.getElementById('prod-haus').value = '';
-  document.getElementById('prod-gast').value = '';
-  document.getElementById('sig-name-haus').value = '';
-  document.getElementById('sig-name-gast').value = '';
-  document.getElementById('maengel-text').value = '';
+  FIELDS.forEach(id => document.getElementById(id).value = '');
   clearSig('canvas-haus');
   clearSig('canvas-gast');
-  setResult(null);
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  prefill();
+  setResult(null, true);
   buildChecklist();
 }
 
-// Signature pads
+// ---------- Unterschriften ----------
 function initSigPad(canvasId) {
   const canvas = document.getElementById(canvasId);
   const ctx = canvas.getContext('2d');
-  let drawing = false;
-  let lastX = 0, lastY = 0;
-
+  let drawing = false, lastX = 0, lastY = 0;
   function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    if (e.touches) {
-      return [(e.touches[0].clientX - rect.left) * scaleX, (e.touches[0].clientY - rect.top) * scaleY];
-    }
-    return [(e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY];
+    const r = canvas.getBoundingClientRect();
+    const sx = canvas.width / r.width, sy = canvas.height / r.height;
+    const t = e.touches ? e.touches[0] : e;
+    return [(t.clientX - r.left) * sx, (t.clientY - r.top) * sy];
   }
-
-  canvas.addEventListener('mousedown', e => { drawing = true; [lastX, lastY] = getPos(e); });
-  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; [lastX, lastY] = getPos(e); }, {passive: false});
-
+  function start(e) { if (e.cancelable) e.preventDefault(); drawing = true; [lastX, lastY] = getPos(e); }
   function draw(e) {
     if (!drawing) return;
     if (e.cancelable) e.preventDefault();
     const [x, y] = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(lastX, lastY);
-    ctx.lineTo(x, y);
-    ctx.strokeStyle = '#1a1a1a';
-    ctx.lineWidth = 2.5;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y);
+    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.stroke();
     [lastX, lastY] = [x, y];
+    canvas.dataset.used = '1';
   }
-
+  function end() { if (drawing) { drawing = false; save(); } }
+  canvas.addEventListener('mousedown', start);
+  canvas.addEventListener('touchstart', start, {passive: false});
   canvas.addEventListener('mousemove', draw);
   canvas.addEventListener('touchmove', draw, {passive: false});
-  canvas.addEventListener('mouseup', () => drawing = false);
-  canvas.addEventListener('touchend', () => drawing = false);
-  canvas.addEventListener('mouseleave', () => drawing = false);
+  canvas.addEventListener('mouseup', end);
+  canvas.addEventListener('touchend', end);
+  canvas.addEventListener('mouseleave', end);
 }
 
 function clearSig(canvasId) {
-  const canvas = document.getElementById(canvasId);
-  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  const c = document.getElementById(canvasId);
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  delete c.dataset.used;
+  save();
 }
 
-function exportPDF() {
+// ---------- PDF ----------
+function buildPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const margin = 15;
-  const pageW = 210;
-  const contentW = pageW - margin * 2;
+  const margin = 15, pageW = 210, contentW = pageW - margin * 2;
   let y = margin;
+  const val = id => document.getElementById(id).value;
+  function checkPage(needed) { if (y + needed > 280) { doc.addPage(); y = margin; } }
 
-  function checkPage(needed) {
-    if (y + needed > 280) { doc.addPage(); y = margin; }
-  }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(26, 26, 26);
+  doc.text('HochX – Rückbau & Übergabe-Checkliste', margin, y); y += 8;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(120, 120, 120);
+  doc.text('Endabnahme nach letzter Vorstellung', margin, y); y += 8;
+  doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.3); doc.line(margin, y, pageW - margin, y); y += 6;
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.setTextColor(26, 26, 26);
-  doc.text('HochX – Rückbau & Übergabe-Checkliste', margin, y);
-  y += 8;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Endabnahme nach letzter Vorstellung', margin, y);
-  y += 8;
-
-  doc.setDrawColor(220, 220, 220);
-  doc.setLineWidth(0.3);
-  doc.line(margin, y, pageW - margin, y);
-  y += 6;
-
-  const prodFields = [
-    ['Produktion', document.getElementById('prod-titel').value],
-    ['Spielvariante', document.getElementById('prod-variante').value],
-    ['Datum / Uhrzeit', document.getElementById('prod-datum').value],
-    ['Haustechniker*in', document.getElementById('prod-haus').value],
-    ['Gastproduktion', document.getElementById('prod-gast').value],
-  ];
-
-  doc.setFontSize(9);
-  prodFields.forEach(([label, val]) => {
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(120, 120, 120);
+  const dt = val('prod-datum') ? new Date(val('prod-datum')).toLocaleString('de-DE', {dateStyle: 'medium', timeStyle: 'short'}) : '';
+  [['Produktion', val('prod-titel')], ['Spielvariante', val('prod-variante')], ['Datum / Uhrzeit', dt],
+   ['Haustechniker*in', val('prod-haus')], ['Gastproduktion', val('prod-gast')]].forEach(([label, v]) => {
+    doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(120, 120, 120);
     doc.text(label + ':', margin, y);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(26, 26, 26);
-    doc.text(val || '–', margin + 40, y);
-    y += 6;
+    doc.setFont('helvetica', 'normal'); doc.setTextColor(26, 26, 26);
+    doc.text(v || '–', margin + 40, y); y += 6;
   });
   y += 4;
 
   checklistData.forEach(section => {
-    const allItems = [...section.items, ...(state['custom_' + section.id] || [])];
+    const allItems = allItemsOf(section);
     checkPage(12);
-
-    doc.setFillColor(26, 26, 26);
+    if (section.special) doc.setFillColor(217, 119, 6); else doc.setFillColor(26, 26, 26);
     doc.roundedRect(margin, y - 4, contentW, 8, 1, 1, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(255, 255, 255);
-    doc.text(section.id + '  ' + section.title, margin + 3, y + 1);
-    y += 10;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(255, 255, 255);
+    doc.text((section.special ? '!  ' + section.title + ' – bitte zuerst lesen' : section.id + '  ' + section.title), margin + 3, y + 1); y += 10;
 
     allItems.forEach((item, i) => {
-      checkPage(8);
+      const lines = doc.splitTextToSize(item, contentW - 8);
+      checkPage(lines.length * 4.5 + 4);
       const checked = state[section.id + '_' + i];
       const bem = state['bem_' + section.id + '_' + i] || '';
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(checked ? 150 : 26, checked ? 150 : 26, checked ? 150 : 26);
-
-      const boxX = margin;
-      const boxY = y - 3.5;
+      const g = checked ? 150 : 26;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+      const bx = margin, by = y - 3.5;
       doc.setDrawColor(checked ? 26 : 180, checked ? 158 : 180, checked ? 90 : 180);
-      doc.setFillColor(checked ? 240 : 255, checked ? 250 : 255, checked ? 244 : 255);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(boxX, boxY, 4, 4, 0.5, 0.5, checked ? 'FD' : 'D');
+      doc.setFillColor(checked ? 26 : 255, checked ? 158 : 255, checked ? 90 : 255);
+      doc.setLineWidth(0.4); doc.roundedRect(bx, by, 4, 4, 0.5, 0.5, checked ? 'FD' : 'D');
       if (checked) {
-        doc.setDrawColor(255, 255, 255);
-        doc.setLineWidth(0.7);
-        doc.line(boxX + 0.8, boxY + 2, boxX + 1.8, boxY + 3);
-        doc.line(boxX + 1.8, boxY + 3, boxX + 3.3, boxY + 1);
+        doc.setDrawColor(255, 255, 255); doc.setLineWidth(0.7);
+        doc.line(bx + 0.8, by + 2, bx + 1.8, by + 3); doc.line(bx + 1.8, by + 3, bx + 3.3, by + 1);
       }
-
-      const lines = doc.splitTextToSize(item, contentW - 8);
-      doc.setTextColor(checked ? 150 : 26, checked ? 150 : 26, checked ? 150 : 26);
-      doc.text(lines, margin + 6, y);
-      y += lines.length * 4.5;
-
+      doc.setTextColor(g, g, g); doc.text(lines, margin + 6, y); y += lines.length * 4.5;
       if (bem) {
-        doc.setFontSize(8);
-        doc.setTextColor(120, 120, 120);
-        doc.text('Bem.: ' + bem, margin + 6, y);
-        y += 4.5;
+        const bl = doc.splitTextToSize('Bem.: ' + bem, contentW - 8);
+        doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.text(bl, margin + 6, y); y += bl.length * 4;
       }
       y += 1;
     });
@@ -522,277 +573,134 @@ function exportPDF() {
   });
 
   checkPage(20);
-  const resultVal = state.result;
-  if (resultVal) {
-    const resultText = resultVal === 'ok' ? '☑ HAUS ABGENOMMEN – Übergabe vollständig erfolgt.' : '☑ MÄNGEL FESTGESTELLT';
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(resultVal === 'ok' ? 26 : 200, resultVal === 'ok' ? 158 : 50, resultVal === 'ok' ? 90 : 50);
-    doc.text(resultText, margin, y);
-    y += 7;
-
-    const maengel = document.getElementById('maengel-text').value;
-    if (maengel && resultVal === 'nok') {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(60, 60, 60);
-      const lines = doc.splitTextToSize(maengel, contentW);
-      doc.text(lines, margin, y);
-      y += lines.length * 4.5 + 4;
+  if (state.result) {
+    const ok = state.result === 'ok';
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10);
+    doc.setTextColor(ok ? 26 : 200, ok ? 158 : 50, ok ? 90 : 50);
+    doc.text(ok ? 'HAUS ABGENOMMEN – Übergabe vollständig erfolgt.' : 'MÄNGEL FESTGESTELLT', margin, y); y += 7;
+    const m = val('maengel-text');
+    if (m && !ok) {
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(60, 60, 60);
+      const lines = doc.splitTextToSize(m, contentW);
+      checkPage(lines.length * 4.5 + 4);
+      doc.text(lines, margin, y); y += lines.length * 4.5 + 4;
     }
   }
 
-  checkPage(50);
-  y += 4;
-  doc.setDrawColor(220, 220, 220);
-  doc.setLineWidth(0.3);
-  doc.line(margin, y, pageW - margin, y);
-  y += 8;
-
-  const sigHausName = document.getElementById('sig-name-haus').value || 'Haustechniker*in';
-  const sigGastName = document.getElementById('sig-name-gast').value || 'Gastproduktion';
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Haustechniker*in', margin, y);
-  doc.text('Gastproduktion', margin + contentW / 2 + 5, y);
-  y += 4;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(26, 26, 26);
-  doc.text(sigHausName, margin, y);
-  doc.text(sigGastName, margin + contentW / 2 + 5, y);
-  y += 6;
-
-  const canvasHaus = document.getElementById('canvas-haus');
-  const canvasGast = document.getElementById('canvas-gast');
-  try {
-    doc.addImage(canvasHaus.toDataURL('image/png'), 'PNG', margin, y, contentW / 2 - 5, 25);
-    doc.addImage(canvasGast.toDataURL('image/png'), 'PNG', margin + contentW / 2 + 5, y, contentW / 2 - 5, 25);
-  } catch(e) {}
-  y += 28;
-
-  doc.setDrawColor(180, 180, 180);
-  doc.setLineWidth(0.2);
-  doc.line(margin, y, margin + contentW / 2 - 5, y);
-  doc.line(margin + contentW / 2 + 5, y, pageW - margin, y);
-  y += 4;
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(150, 150, 150);
-  const titel = document.getElementById('prod-titel').value || 'Produktion';
-  const datum = document.getElementById('prod-datum').value || new Date().toLocaleString('de-DE');
-  doc.text('Original bleibt beim HochX. Kopie erhält die Gastproduktion.', margin, y);
-  y += 4;
-  doc.text('Exportiert: ' + new Date().toLocaleString('de-DE') + ' | ' + titel, margin, y);
-
-  const filename = 'HochX_Rueckbau_' + (titel || 'Checkliste').replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
-  doc.save(filename);
-}
-
-initSigPad('canvas-haus');
-initSigPad('canvas-gast');
-buildChecklist();
-
-// EmailJS
-emailjs.init('445HcmYGbh4Bh-bl9');
-
-function generatePDFBase64() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-  const margin = 15;
-  const pageW = 210;
-  const contentW = pageW - margin * 2;
-  let y = margin;
-
-  function checkPage(needed) {
-    if (y + needed > 280) { doc.addPage(); y = margin; }
-  }
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.setTextColor(26, 26, 26);
-  doc.text('HochX Strike – Rückbau & Übergabe-Checkliste', margin, y);
-  y += 8;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Endabnahme nach letzter Vorstellung', margin, y);
-  y += 8;
-  doc.setDrawColor(220, 220, 220);
-  doc.setLineWidth(0.3);
-  doc.line(margin, y, pageW - margin, y);
-  y += 6;
-
-  const prodFields = [
-    ['Produktion', document.getElementById('prod-titel').value],
-    ['Spielvariante', document.getElementById('prod-variante').value],
-    ['Datum / Uhrzeit', document.getElementById('prod-datum').value],
-    ['Haustechniker*in', document.getElementById('prod-haus').value],
-    ['Gastproduktion', document.getElementById('prod-gast').value],
-  ];
-
-  doc.setFontSize(9);
-  prodFields.forEach(([label, val]) => {
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(120, 120, 120);
-    doc.text(label + ':', margin, y);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(26, 26, 26);
-    doc.text(val || '–', margin + 40, y);
-    y += 6;
-  });
-  y += 4;
-
-  checklistData.forEach(section => {
-    const allItems = [...section.items, ...(state['custom_' + section.id] || [])];
-    checkPage(12);
-    doc.setFillColor(26, 26, 26);
-    doc.roundedRect(margin, y - 4, contentW, 8, 1, 1, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(255, 255, 255);
-    doc.text(section.id + '  ' + section.title, margin + 3, y + 1);
-    y += 10;
-
-    allItems.forEach((item, i) => {
-      checkPage(8);
-      const checked = state[section.id + '_' + i];
-      const bem = state['bem_' + section.id + '_' + i] || '';
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      const boxX = margin;
-      const boxY = y - 3.5;
-      doc.setDrawColor(checked ? 26 : 180, checked ? 158 : 180, checked ? 90 : 180);
-      doc.setFillColor(checked ? 240 : 255, checked ? 250 : 255, checked ? 244 : 255);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(boxX, boxY, 4, 4, 0.5, 0.5, checked ? 'FD' : 'D');
-      if (checked) {
-        doc.setDrawColor(255, 255, 255);
-        doc.setLineWidth(0.7);
-        doc.line(boxX + 0.8, boxY + 2, boxX + 1.8, boxY + 3);
-        doc.line(boxX + 1.8, boxY + 3, boxX + 3.3, boxY + 1);
-      }
-      const lines = doc.splitTextToSize(item, contentW - 8);
-      doc.setTextColor(checked ? 150 : 26, checked ? 150 : 26, checked ? 150 : 26);
-      doc.text(lines, margin + 6, y);
-      y += lines.length * 4.5;
-      if (bem) {
-        doc.setFontSize(8);
-        doc.setTextColor(120, 120, 120);
-        doc.text('Bem.: ' + bem, margin + 6, y);
-        y += 4.5;
-      }
-      y += 1;
-    });
-    y += 4;
-  });
-
-  const resultVal = state.result;
-  if (resultVal) {
-    checkPage(20);
-    const resultText = resultVal === 'ok' ? '☑ HAUS ABGENOMMEN' : '☑ MÄNGEL FESTGESTELLT';
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10);
-    doc.setTextColor(resultVal === 'ok' ? 26 : 200, resultVal === 'ok' ? 158 : 50, resultVal === 'ok' ? 90 : 50);
-    doc.text(resultText, margin, y);
-    y += 7;
-    const maengel = document.getElementById('maengel-text').value;
-    if (maengel && resultVal === 'nok') {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(60, 60, 60);
-      const lines = doc.splitTextToSize(maengel, contentW);
-      doc.text(lines, margin, y);
-      y += lines.length * 4.5 + 4;
-    }
-  }
-
-  checkPage(50);
-  y += 4;
-  doc.setDrawColor(220, 220, 220);
-  doc.setLineWidth(0.3);
-  doc.line(margin, y, pageW - margin, y);
-  y += 8;
-
-  const sigHausName = document.getElementById('sig-name-haus').value || 'Haustechniker*in';
-  const sigGastName = document.getElementById('sig-name-gast').value || 'Gastproduktion';
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Haustechniker*in', margin, y);
-  doc.text('Gastproduktion', margin + contentW / 2 + 5, y);
-  y += 4;
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(26, 26, 26);
-  doc.text(sigHausName, margin, y);
-  doc.text(sigGastName, margin + contentW / 2 + 5, y);
-  y += 6;
+  checkPage(50); y += 4;
+  doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.3); doc.line(margin, y, pageW - margin, y); y += 8;
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(120, 120, 120);
+  doc.text('Haustechniker*in', margin, y); doc.text('Gastproduktion', margin + contentW / 2 + 5, y); y += 4;
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(26, 26, 26);
+  doc.text(val('sig-name-haus') || '', margin, y); doc.text(val('sig-name-gast') || '', margin + contentW / 2 + 5, y); y += 6;
   try {
     doc.addImage(document.getElementById('canvas-haus').toDataURL('image/png'), 'PNG', margin, y, contentW / 2 - 5, 25);
     doc.addImage(document.getElementById('canvas-gast').toDataURL('image/png'), 'PNG', margin + contentW / 2 + 5, y, contentW / 2 - 5, 25);
-  } catch(e) {}
+  } catch (e) {}
   y += 28;
-  doc.setDrawColor(180, 180, 180);
-  doc.setLineWidth(0.2);
-  doc.line(margin, y, margin + contentW / 2 - 5, y);
-  doc.line(margin + contentW / 2 + 5, y, pageW - margin, y);
-  y += 4;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(150, 150, 150);
-  const titel2 = document.getElementById('prod-titel').value || 'Produktion';
-  doc.text('Original bleibt beim HochX. Kopie erhält die Gastproduktion.', margin, y);
-  y += 4;
-  doc.text('Exportiert: ' + new Date().toLocaleString('de-DE') + ' | ' + titel2, margin, y);
+  doc.setDrawColor(180, 180, 180); doc.setLineWidth(0.2);
+  doc.line(margin, y, margin + contentW / 2 - 5, y); doc.line(margin + contentW / 2 + 5, y, pageW - margin, y); y += 4;
+  doc.setFontSize(8); doc.setTextColor(150, 150, 150);
+  const titel = val('prod-titel') || 'Produktion';
+  doc.text('Original bleibt beim HochX. Kopie erhält die Gastproduktion.', margin, y); y += 4;
+  doc.text('Exportiert: ' + new Date().toLocaleString('de-DE') + ' | ' + titel, margin, y);
 
-  return doc.output('datauristring').split(',')[1];
+  const safe = titel.replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, '_');
+  return { doc, filename: 'HochX_Rueckbau_' + safe + '_' + new Date().toISOString().slice(0, 10) + '.pdf', titel };
 }
 
-async function exportAndSend() {
-  const statusEl = document.getElementById('email-status');
-  statusEl.style.display = 'block';
-  statusEl.style.background = '#f5f5f0';
-  statusEl.style.color = '#888';
-  statusEl.textContent = 'PDF wird erstellt und gesendet …';
+function exportPDF() {
+  const { doc, filename } = buildPDF();
+  doc.save(filename);
+}
 
-  const titel = document.getElementById('prod-titel').value || '–';
-  const datum = document.getElementById('prod-datum').value || new Date().toLocaleString('de-DE');
-  const techniker = document.getElementById('prod-haus').value || '–';
-  const ergebnis = state.result === 'ok' ? 'Haus abgenommen ✓' : state.result === 'nok' ? 'Mängel festgestellt ✗' : '–';
-  const maengel = document.getElementById('maengel-text').value || '–';
+// Empfänger für „Fertig & senden“ (wird im Teilen-Text genannt). Leer = kein Hinweis.
+const MAIL_TO = 'dennis.schmidt@theater-hochx.de';
 
-  // Also trigger local download
-  exportPDF();
-
-  try {
-    const pdfBase64 = generatePDFBase64();
-    const filename = 'HochX_Strike_' + titel.replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf';
-
-    await emailjs.send('service_y75hbha', 'template_9u0y506', {
-      title: titel,
-      datum: datum,
-      techniker: techniker,
-      ergebnis: ergebnis,
-      maengel: maengel,
-      name: techniker,
-      message: `Produktion: ${titel}\nDatum: ${datum}\nTechniker*in: ${techniker}\nErgebnis: ${ergebnis}\nMängel: ${maengel}`,
-      pdf_attachment: pdfBase64,
-      pdf_name: filename,
-    });
-
-    statusEl.style.background = '#f0faf4';
-    statusEl.style.color = '#1a9e5a';
-    statusEl.textContent = '✓ E-Mail erfolgreich gesendet an dennis.schmidt@theater-hochx.de';
-  } catch(err) {
-    statusEl.style.background = '#fff5f5';
-    statusEl.style.color = '#d94545';
-    statusEl.textContent = '✗ E-Mail konnte nicht gesendet werden. PDF wurde lokal heruntergeladen.';
-    console.error(err);
+async function finishAndSend() {
+  if (!state.result && !confirm('Es ist noch kein Ergebnis gewählt (abgenommen / Mängel). Trotzdem senden?')) return;
+  const { doc, filename, titel } = buildPDF();
+  const file = new File([doc.output('blob')], filename, { type: 'application/pdf' });
+  const text = 'Rückbau-Checkliste ' + titel + (MAIL_TO ? ' – bitte an ' + MAIL_TO + ' senden' : '');
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Rückbau-Checkliste ' + titel, text }); }
+    catch (e) { if (e.name !== 'AbortError') doc.save(filename); }
+  } else {
+    doc.save(filename);
+    alert('Teilen geht auf diesem Gerät nicht. Das PDF wurde gespeichert – bitte per Mail an ' + (MAIL_TO || 'die TL') + ' schicken.');
   }
 }
+
+// ---------- Link erstellen (TL) ----------
+function buildStdPicker() {
+  const box = document.getElementById('g-std');
+  let html = '';
+  STANDARD.forEach(s => {
+    html += `<div class="h">${s.id} ${esc(s.title)}</div>`;
+    s.items.forEach((it, i) => {
+      const code = s.id + '.' + (i + 1);
+      html += `<label class="it"><input type="checkbox" value="${code}" ${AUS.includes(code) ? 'checked' : ''}> <span>${code} ${esc(it)}</span></label>`;
+    });
+  });
+  box.innerHTML = html;
+}
+
+function makeLink() {
+  const q = new URLSearchParams();
+  const add = (k, v) => { v = v.trim(); if (v) q.set(k, v); };
+  add('p', document.getElementById('g-p').value);
+  add('v', document.getElementById('g-v').value);
+  add('d', document.getElementById('g-d').value);
+  add('h', document.getElementById('g-h').value);
+  add('x', document.getElementById('g-x').value.split('\n').map(s => s.trim()).filter(Boolean).join('\n'));
+  const off = [...document.querySelectorAll('#g-std input:checked')].map(c => c.value);
+  if (off.length) q.set('o', off.join(','));
+  const url = location.origin + location.pathname + '?' + q.toString();
+  document.getElementById('g-out').value = url;
+  const qr = document.getElementById('tl-qr');
+  qr.innerHTML = '';
+  if (window.QRCode) { try { new QRCode(qr, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.L }); } catch (e) {} }
+  return url;
+}
+
+function initGenerator() {
+  document.getElementById('g-p').value = P('p');
+  document.getElementById('g-v').value = P('v');
+  document.getElementById('g-d').value = P('d');
+  document.getElementById('g-h').value = P('h');
+  document.getElementById('g-x').value = SPEZIAL.join('\n');
+  buildStdPicker();
+  document.getElementById('tl-panel').addEventListener('input', makeLink);
+  document.getElementById('tl-panel').addEventListener('change', makeLink);
+  document.getElementById('tl-open').addEventListener('click', e => {
+    e.preventDefault();
+    const p = document.getElementById('tl-panel');
+    p.classList.toggle('open');
+    if (p.classList.contains('open')) { makeLink(); p.scrollIntoView({behavior: 'smooth'}); }
+  });
+  document.getElementById('g-copy').addEventListener('click', () => {
+    const url = makeLink();
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+      () => alert('Link kopiert.'),
+      () => { const o = document.getElementById('g-out'); o.select(); document.execCommand('copy'); });
+  });
+  document.getElementById('g-share').addEventListener('click', () => {
+    const url = makeLink();
+    const t = 'Rückbau-Checkliste ' + (document.getElementById('g-p').value || '');
+    if (navigator.share) navigator.share({ title: t, text: t, url }).catch(() => {});
+    else alert('Teilen geht auf diesem Gerät nicht – bitte „Kopieren“ nutzen.');
+  });
+  document.getElementById('g-go').addEventListener('click', () => { location.href = makeLink(); });
+}
+
+// ---------- Start ----------
+FIELDS.forEach(id => document.getElementById(id).addEventListener('input', save));
+initSigPad('canvas-haus');
+initSigPad('canvas-gast');
+load();
+buildChecklist();
+initGenerator();
+if (P('p')) document.title = 'Rückbau – ' + P('p');
 </script>
 </body>
 </html>
