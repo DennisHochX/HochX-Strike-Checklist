@@ -89,27 +89,13 @@
 
   @media print { .actions { display: none; } }
   .prod-hint { font-size: 12px; color: #888; padding: 0 1.1rem 0.7rem; }
-  .tl-toggle { font-size: 12px; color: #999; text-align: center; padding: 0 0 2rem; }
-  .tl-toggle a { color: #999; }
-  .tl-panel { display: none; background: #fff; margin: 0 0.75rem 2rem; border-radius: 12px; border: 2px dashed #bbb; overflow: hidden; }
-  .tl-panel.open { display: block; }
-  .tl-panel .prod-header { background: #fffbe6; }
-  .tl-body { padding: 0.9rem 1.1rem; display: flex; flex-direction: column; gap: 12px; }
-  .tl-body label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #888; display: block; margin-bottom: 4px; }
-  .tl-body input[type=text], .tl-body input[type=datetime-local], .tl-body textarea { width: 100%; font-size: 15px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.55rem 0.7rem; font-family: inherit; outline: none; }
-  .tl-body textarea { min-height: 110px; resize: vertical; }
-  .tl-std { border: 1px solid #eee; border-radius: 8px; max-height: 260px; overflow-y: auto; font-size: 13px; }
-  .tl-std div.h { background: #f9f9f7; font-weight: 600; padding: 4px 8px; }
-  .tl-std label.it { text-transform: none; letter-spacing: 0; color: #1a1a1a; font-size: 13px; display: flex; gap: 8px; padding: 4px 8px; margin: 0; }
-  .tl-out { width: 100%; font-size: 12px; border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.55rem; font-family: monospace; min-height: 70px; background: #fafafa; }
-  .tl-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .tl-btns button { background: #1a1a1a; color: #fff; border: none; border-radius: 8px; padding: 0.65rem; font-size: 13px; font-family: inherit; cursor: pointer; }
-  #tl-qr { display: flex; justify-content: center; padding-top: 4px; }
   .warn-badge { font-size: 10px; font-weight: 600; color: #b45309; background: #fef3c7; border-radius: 99px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
   .section-special { border: 2px solid #d97706; }
   .section-special .section-header { background: #fef3c7; }
   .section-special .section-num { background: #d97706; }
   .special-hint { font-size: 12px; font-weight: 400; color: #92400e; margin-top: 2px; }
+  .btn-tl { background: transparent; border: none; color: #999; font-size: 12px; text-decoration: underline; padding: 0.6rem; font-family: inherit; cursor: pointer; }
+  .empty-hint { padding: 0.8rem 1.1rem; font-size: 13px; color: #92400e; }
   .custom-del { color: #c44; font-size: 12px; margin-left: 6px; cursor: pointer; }
 </style>
 </head>
@@ -130,10 +116,6 @@
   <div class="prod-field">
     <span class="prod-label">Produktion</span>
     <input class="prod-input" type="text" placeholder="Titel der Produktion" id="prod-titel">
-  </div>
-  <div class="prod-field">
-    <span class="prod-label">Spielvariante</span>
-    <input class="prod-input" type="text" placeholder="z. B. Parkettbühne / Standard" id="prod-variante">
   </div>
   <div class="prod-field">
     <span class="prod-label">Datum / Uhrzeit Endabnahme</span>
@@ -198,30 +180,9 @@
     <a href="mailto:dennis.schmidt@theater-hochx.de" style="color: #1a1a1a; font-weight: 600; text-decoration: none;">dennis.schmidt@theater-hochx.de</a>
   </div>
   <button class="btn-secondary" onclick="resetAll()">Liste zurücksetzen</button>
+  <button class="btn-tl" onclick="shareTL()">Nur TL: Liste mit meinen Punkten als Link teilen</button>
 </div>
 
-<div class="tl-toggle"><a href="#" id="tl-open">Link für neue Produktion erstellen (TL)</a></div>
-
-<div class="tl-panel" id="tl-panel">
-  <div class="prod-header">Link erstellen – nur für TL</div>
-  <div class="tl-body">
-    <div><label>Produktion</label><input type="text" id="g-p" placeholder="Titel der Produktion"></div>
-    <div><label>Spielvariante</label><input type="text" id="g-v" placeholder="z. B. Parkettbühne / Standard"></div>
-    <div><label>Datum / Uhrzeit Endabnahme</label><input type="datetime-local" id="g-d"></div>
-    <div><label>Haustechniker*in</label><input type="text" id="g-h" placeholder="Name"></div>
-    <div><label>Besonderheiten dieser Produktion – stehen oben, „bitte zuerst lesen“ (ein Punkt pro Zeile)</label><textarea id="g-x" placeholder="z. B. Lampe XY bleibt hängen&#10;Tanzboden bleibt liegen"></textarea></div>
-    <div><label>Standardpunkte ausblenden (nur ankreuzen, was diesmal nicht zutrifft)</label><div class="tl-std" id="g-std"></div></div>
-    <div><label>Fertiger Link</label><textarea class="tl-out" id="g-out" readonly></textarea></div>
-    <div class="tl-btns">
-      <button id="g-copy">Kopieren</button>
-      <button id="g-share">Teilen</button>
-      <button id="g-go">Öffnen</button>
-    </div>
-    <div id="tl-qr"></div>
-  </div>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // =====================================================================
 // Standardpunkte. Diese ändern sich selten.
@@ -286,21 +247,22 @@ const STANDARD = [
 ];
 
 // ---------- Link lesen ----------
-// p = Produktion, v = Spielvariante, d = Datum (JJJJ-MM-TTThh:mm), h = Haustechniker*in
-// x = Sonderpunkte, getrennt durch Zeilenumbruch, o = ausgeblendete Standardpunkte (z. B. 1.5,2.10)
+// x = Besonderheiten (zeilengetrennt), c1 … c8 = Zusatzpunkte je Abschnitt, o = ausgeblendete Standardpunkte (z. B. 1.5)
+// Die Kopfdaten (Produktion, Datum, Namen) trägt die Haustechnik selbst ein – sie stehen nicht im Link.
 const params = new URLSearchParams(location.search);
 const P = k => (params.get(k) || '').trim();
-const SPEZIAL = P('x').split('\n').map(s => s.trim()).filter(Boolean);
+const lines = k => P(k).split('\n').map(s => s.trim()).filter(Boolean);
 const AUS = P('o').split(',').map(s => s.trim()).filter(Boolean);
+const SPECIAL_ID = 9;
 
 const checklistData = STANDARD.map(s => ({
   id: s.id, title: s.title, warn: s.warn,
-  items: s.items.filter((_, i) => !AUS.includes(s.id + '.' + (i + 1)))
+  items: s.items.filter((_, i) => !AUS.includes(s.id + '.' + (i + 1))).concat(lines('c' + s.id))
 }));
-if (SPEZIAL.length) checklistData.unshift({ id: 9, title: "Besonderheiten dieser Produktion", special: true, items: SPEZIAL });
+checklistData.unshift({ id: SPECIAL_ID, title: "Besonderheiten dieser Produktion", special: true, items: lines('x') });
 
 const STORE = 'hx-rueckbau:' + (location.search || 'leer');
-const FIELDS = ['prod-titel','prod-variante','prod-datum','prod-haus','prod-gast','sig-name-haus','sig-name-gast','maengel-text'];
+const FIELDS = ['prod-titel','prod-datum','prod-haus','prod-gast','sig-name-haus','sig-name-gast','maengel-text'];
 let state = {};
 
 function esc(s) {
@@ -337,13 +299,7 @@ function load() {
   }
 }
 
-function prefill() {
-  document.getElementById('prod-titel').value = P('p');
-  document.getElementById('prod-variante').value = P('v');
-  document.getElementById('prod-datum').value = P('d');
-  document.getElementById('prod-haus').value = P('h');
-  document.getElementById('sig-name-haus').value = P('h');
-}
+function prefill() {}
 
 // ---------- Checkliste ----------
 function allItemsOf(section) {
@@ -360,7 +316,7 @@ function buildChecklist() {
     const nBase = section.items.length;
     const checkedCount = allItems.filter((_, i) => state[section.id + '_' + i]).length;
 
-    let itemsHTML = '';
+    let itemsHTML = (section.special && !allItems.length) ? '<div class="empty-hint">Keine Besonderheiten.</div>' : '';
     allItems.forEach((item, i) => {
       const checked = state[section.id + '_' + i] ? 'checked' : '';
       const bem = state['bem_' + section.id + '_' + i] || '';
@@ -530,7 +486,7 @@ function buildPDF() {
   doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.3); doc.line(margin, y, pageW - margin, y); y += 6;
 
   const dt = val('prod-datum') ? new Date(val('prod-datum')).toLocaleString('de-DE', {dateStyle: 'medium', timeStyle: 'short'}) : '';
-  [['Produktion', val('prod-titel')], ['Spielvariante', val('prod-variante')], ['Datum / Uhrzeit', dt],
+  [['Produktion', val('prod-titel')], ['Datum / Uhrzeit', dt],
    ['Haustechniker*in', val('prod-haus')], ['Gastproduktion', val('prod-gast')]].forEach(([label, v]) => {
     doc.setFontSize(9); doc.setFont('helvetica', 'bold'); doc.setTextColor(120, 120, 120);
     doc.text(label + ':', margin, y);
@@ -541,6 +497,7 @@ function buildPDF() {
 
   checklistData.forEach(section => {
     const allItems = allItemsOf(section);
+    if (section.special && !allItems.length) return;
     checkPage(12);
     if (section.special) doc.setFillColor(217, 119, 6); else doc.setFillColor(26, 26, 26);
     doc.roundedRect(margin, y - 4, contentW, 8, 1, 1, 'F');
@@ -631,68 +588,26 @@ async function finishAndSend() {
   }
 }
 
-// ---------- Link erstellen (TL) ----------
-function buildStdPicker() {
-  const box = document.getElementById('g-std');
-  let html = '';
-  STANDARD.forEach(s => {
-    html += `<div class="h">${s.id} ${esc(s.title)}</div>`;
-    s.items.forEach((it, i) => {
-      const code = s.id + '.' + (i + 1);
-      html += `<label class="it"><input type="checkbox" value="${code}" ${AUS.includes(code) ? 'checked' : ''}> <span>${code} ${esc(it)}</span></label>`;
-    });
-  });
-  box.innerHTML = html;
-}
-
-function makeLink() {
+// ---------- Link teilen (TL) ----------
+function shareTL() {
   const q = new URLSearchParams();
-  const add = (k, v) => { v = v.trim(); if (v) q.set(k, v); };
-  add('p', document.getElementById('g-p').value);
-  add('v', document.getElementById('g-v').value);
-  add('d', document.getElementById('g-d').value);
-  add('h', document.getElementById('g-h').value);
-  add('x', document.getElementById('g-x').value.split('\n').map(s => s.trim()).filter(Boolean).join('\n'));
-  const off = [...document.querySelectorAll('#g-std input:checked')].map(c => c.value);
-  if (off.length) q.set('o', off.join(','));
+  checklistData.forEach(section => {
+    const all = allItemsOf(section);
+    const extra = section.special ? all : all.slice(section.items.length - lines('c' + section.id).length);
+    if (extra.length) q.set(section.special ? 'x' : 'c' + section.id, extra.join('\n'));
+  });
+  if (AUS.length) q.set('o', AUS.join(','));
   const qs = q.toString();
-  const url = location.origin + location.pathname + (qs ? '?' + qs : '');
-  document.getElementById('g-out').value = qs ? url : 'Noch leer – bitte oben mindestens Produktion und Besonderheiten eintragen. Der Link entsteht dann automatisch.';
-  if (!qs) { document.getElementById('tl-qr').innerHTML = ''; return url; }
-  const qr = document.getElementById('tl-qr');
-  qr.innerHTML = '';
-  if (window.QRCode) { try { new QRCode(qr, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.L }); } catch (e) {} }
-  return url;
-}
-
-function initGenerator() {
-  document.getElementById('g-p').value = P('p');
-  document.getElementById('g-v').value = P('v');
-  document.getElementById('g-d').value = P('d');
-  document.getElementById('g-h').value = P('h');
-  document.getElementById('g-x').value = SPEZIAL.join('\n');
-  buildStdPicker();
-  document.getElementById('tl-panel').addEventListener('input', makeLink);
-  document.getElementById('tl-panel').addEventListener('change', makeLink);
-  document.getElementById('tl-open').addEventListener('click', e => {
-    e.preventDefault();
-    const p = document.getElementById('tl-panel');
-    p.classList.toggle('open');
-    if (p.classList.contains('open')) { makeLink(); p.scrollIntoView({behavior: 'smooth'}); }
-  });
-  document.getElementById('g-copy').addEventListener('click', () => {
-    const url = makeLink();
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
-      () => alert('Link kopiert.'),
-      () => { const o = document.getElementById('g-out'); o.select(); document.execCommand('copy'); });
-  });
-  document.getElementById('g-share').addEventListener('click', () => {
-    const url = makeLink();
-    const t = 'Rückbau-Checkliste ' + (document.getElementById('g-p').value || '');
-    if (navigator.share) navigator.share({ title: t, text: t, url }).catch(() => {});
-    else alert('Teilen geht auf diesem Gerät nicht – bitte „Kopieren“ nutzen.');
-  });
-  document.getElementById('g-go').addEventListener('click', () => { location.href = makeLink(); });
+  if (!qs) { alert('Du hast noch keine eigenen Punkte hinzugefügt. Trag sie zuerst über „Punkt hinzufügen“ ein (Besonderheiten im orangen Block oben).'); return; }
+  const url = location.origin + location.pathname + '?' + qs;
+  const t = 'HochX Rückbau-Checkliste';
+  if (navigator.share) {
+    navigator.share({ title: t, text: t, url }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(url).then(() => alert('Link kopiert:\n' + url), () => prompt('Link kopieren:', url));
+  } else {
+    prompt('Link kopieren:', url);
+  }
 }
 
 // ---------- Start ----------
@@ -701,8 +616,6 @@ initSigPad('canvas-haus');
 initSigPad('canvas-gast');
 load();
 buildChecklist();
-initGenerator();
-if (P('p')) document.title = 'Rückbau – ' + P('p');
 </script>
 </body>
 </html>
