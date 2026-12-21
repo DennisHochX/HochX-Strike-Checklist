@@ -169,17 +169,12 @@
 <div class="actions">
   <button class="btn-primary" onclick="finishAndSend()">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-    Fertig &amp; senden
+    Fertig &amp; an TL senden
   </button>
-  <button class="btn-secondary" onclick="exportPDF()">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-    Nur PDF speichern
-  </button>
-  <div style="background:#f9f9f7; border: 1px solid #e5e5e0; border-radius: 10px; padding: 0.9rem 1.1rem; font-size: 13px; color: #666; line-height: 1.6; text-align: center;">
-    „Fertig &amp; senden“ öffnet das Teilen-Menü. Bitte das PDF per E-Mail senden an:<br>
+  <div style="font-size: 13px; color: #666; line-height: 1.6; text-align: center;">
+    Erstellt das PDF und öffnet das Teilen-Menü. Bitte per E-Mail senden an<br>
     <a href="mailto:dennis.schmidt@theater-hochx.de" style="color: #1a1a1a; font-weight: 600; text-decoration: none;">dennis.schmidt@theater-hochx.de</a>
   </div>
-  <button class="btn-secondary" onclick="resetAll()">Liste zurücksetzen</button>
   <button class="btn-tl" onclick="shareTL()">Nur TL: Liste mit meinen Punkten als Link teilen</button>
 </div>
 
@@ -590,7 +585,7 @@ async function finishAndSend() {
     catch (e) { if (e.name !== 'AbortError') doc.save(filename); }
   } else {
     doc.save(filename);
-    alert('Teilen geht auf diesem Gerät nicht. Das PDF wurde gespeichert – bitte per Mail an ' + (MAIL_TO || 'die TL') + ' schicken.');
+    alert('Teilen geht auf diesem Gerät nicht. Das PDF wurde heruntergeladen – bitte per Mail an ' + (MAIL_TO || 'die TL') + ' schicken.');
   }
 }
 
