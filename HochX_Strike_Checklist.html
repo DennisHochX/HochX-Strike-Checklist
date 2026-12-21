@@ -254,12 +254,16 @@ const P = k => (params.get(k) || '').trim();
 const lines = k => P(k).split('\n').map(s => s.trim()).filter(Boolean);
 const AUS = P('o').split(',').map(s => s.trim()).filter(Boolean);
 const SPECIAL_ID = 9;
+// Geteilte Fassung (Link mit Punkten): kein „Punkt hinzufügen“, kein TL-Knopf
+const SHARED = [...params.keys()].some(k => k === 'x' || /^c\d+$/.test(k));
 
 const checklistData = STANDARD.map(s => ({
   id: s.id, title: s.title, warn: s.warn,
-  items: s.items.filter((_, i) => !AUS.includes(s.id + '.' + (i + 1))).concat(lines('c' + s.id))
+  items: s.items.filter((_, i) => !AUS.includes(s.id + '.' + (i + 1)))
 }));
-checklistData.unshift({ id: SPECIAL_ID, title: "Besonderheiten dieser Produktion", special: true, items: lines('x') });
+// Alle TL-Punkte aus dem Link stehen oben (auch ältere Links mit c1 … c8)
+const TOP = lines('x').concat(...STANDARD.map(s => lines('c' + s.id)));
+checklistData.unshift({ id: SPECIAL_ID, title: "Besonderheiten dieser Produktion", special: true, items: TOP });
 
 const STORE = 'hx-rueckbau:' + (location.search || 'leer');
 const FIELDS = ['prod-titel','prod-datum','prod-haus','prod-gast','sig-name-haus','sig-name-gast','maengel-text'];
@@ -335,6 +339,11 @@ function buildChecklist() {
         </div>`;
     });
 
+    const addHTML = SHARED ? '' : `
+      <div class="custom-item-add">
+        <input class="custom-add-input" type="text" placeholder="Punkt hinzufügen …" id="custom-input-${section.id}" onkeydown="if(event.key==='Enter') addCustomItem(${section.id})">
+        <button class="custom-add-btn" onclick="addCustomItem(${section.id})">+ Hinzufügen</button>
+      </div>`;
     div.innerHTML = `
       <div class="section-header">
         <div class="section-num">${section.special ? '!' : section.id}</div>
@@ -342,10 +351,7 @@ function buildChecklist() {
         <div class="section-count" id="count-${section.id}">${checkedCount}/${allItems.length}</div>
       </div>
       ${itemsHTML}
-      <div class="custom-item-add">
-        <input class="custom-add-input" type="text" placeholder="Punkt hinzufügen …" id="custom-input-${section.id}" onkeydown="if(event.key==='Enter') addCustomItem(${section.id})">
-        <button class="custom-add-btn" onclick="addCustomItem(${section.id})">+ Hinzufügen</button>
-      </div>`;
+      ${addHTML}`;
     container.appendChild(div);
   });
   updateProgress();
@@ -591,11 +597,12 @@ async function finishAndSend() {
 // ---------- Link teilen (TL) ----------
 function shareTL() {
   const q = new URLSearchParams();
+  // Alle Punkte – egal in welchem Abschnitt hinzugefügt – kommen in den Link und stehen dort oben
+  const top = [];
   checklistData.forEach(section => {
-    const all = allItemsOf(section);
-    const extra = section.special ? all : all.slice(section.items.length - lines('c' + section.id).length);
-    if (extra.length) q.set(section.special ? 'x' : 'c' + section.id, extra.join('\n'));
+    top.push(...(section.special ? allItemsOf(section) : (state['custom_' + section.id] || [])));
   });
+  if (top.length) q.set('x', top.join('\n'));
   if (AUS.length) q.set('o', AUS.join(','));
   const qs = q.toString();
   if (!qs) { alert('Du hast noch keine eigenen Punkte hinzugefügt. Trag sie zuerst über „Punkt hinzufügen“ ein (Besonderheiten im orangen Block oben).'); return; }
@@ -616,6 +623,7 @@ initSigPad('canvas-haus');
 initSigPad('canvas-gast');
 load();
 buildChecklist();
+if (SHARED) document.querySelector('.btn-tl').style.display = 'none';
 </script>
 </body>
 </html>
