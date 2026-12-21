@@ -655,8 +655,10 @@ function makeLink() {
   add('x', document.getElementById('g-x').value.split('\n').map(s => s.trim()).filter(Boolean).join('\n'));
   const off = [...document.querySelectorAll('#g-std input:checked')].map(c => c.value);
   if (off.length) q.set('o', off.join(','));
-  const url = location.origin + location.pathname + '?' + q.toString();
-  document.getElementById('g-out').value = url;
+  const qs = q.toString();
+  const url = location.origin + location.pathname + (qs ? '?' + qs : '');
+  document.getElementById('g-out').value = qs ? url : 'Noch leer – bitte oben mindestens Produktion und Besonderheiten eintragen. Der Link entsteht dann automatisch.';
+  if (!qs) { document.getElementById('tl-qr').innerHTML = ''; return url; }
   const qr = document.getElementById('tl-qr');
   qr.innerHTML = '';
   if (window.QRCode) { try { new QRCode(qr, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.L }); } catch (e) {} }
